@@ -92,6 +92,9 @@ a.bt{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;bor
 .dt{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}
 .ma{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;padding:3px 0;font-size:15px}
 .ma .bar{position:relative;overflow:visible;margin:0}.ma .bar i{border-radius:6px}.ma u{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+.a-pre{--c:var(--pre);--o:#14301e;--t:light-dark(#256b3f,#8fdca5)}
+.jg{display:flex;gap:12px;align-items:center;padding:13px 16px;margin-bottom:12px;border-radius:20px;background:var(--bg);border:1px solid light-dark(transparent,#212c4b);color:var(--ink);text-decoration:none;--c:var(--pre);--o:#14301e}.jg div{flex:1}.jg small{display:block;line-height:1.35}
+.tri{position:relative;height:10px;border-radius:6px;background:var(--line);margin:8px 0}.tri i{display:block;height:100%;border-radius:6px;background:var(--pre)}.tri u{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fim{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:20px;margin-bottom:12px;background:var(--act);color:var(--onact);border:0}.fim div{flex:1}.fim small{color:inherit;opacity:.85;display:block;font-weight:400}
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 28px));padding:20px;max-height:88vh;overflow:auto}
 dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -151,7 +154,7 @@ function preciso(g){let a=0,b=60000;for(let i=0;i<34;i++){const m=(a+b)/2,f=cade
 const habs=()=>(cfg().habitos||[]);
 const AH={dinheiro:'din',sono:'sau',movimento:'sau',youtube:'trab',leitura:'est'},AG={videos:'trab',monetizar:'trab',gordura:'sau',passeio:'fam',leilao:'din'};
 const arH=h=>'a-'+(h.area||AH[h.id]||'oli'),arG=g=>'a-'+(g?.area||AG[g?.id]||(['emprestimo','valor','renda','teto','guardar'].includes(g?.tipo)?'din':'oli')),arT=t=>t.area==='trabalho'?'a-trab':'a-fam';
-const P={hoje:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',semana:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',historico:'M4 5h16M4 12h16M4 19h10',mes:'M5 20V10M12 20V4M19 20v-7',metas:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',dinheiro:'M4 7h15v12H4zM4 7l11-3v3M15 13h1',sono:'M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10',youtube:'M3 6h18v12H3zM10 9l5 3-5 3z',movimento:'M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10',leitura:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2v14',lista:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',mais:'M12 5v14M5 12h14',ok:'M5 12l5 5L20 7',seta:'M9 5l7 7-7 7',espera:'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9',folha:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',nota:'M4 20l4-1L19 8l-3-3L5 16z',coracao:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11'};
+const P={hoje:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',semana:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',historico:'M4 5h16M4 12h16M4 19h10',mes:'M5 20V10M12 20V4M19 20v-7',metas:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',dinheiro:'M4 7h15v12H4zM4 7l11-3v3M15 13h1',sono:'M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10',youtube:'M3 6h18v12H3zM10 9l5 3-5 3z',movimento:'M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10',leitura:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2v14',lista:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',mais:'M12 5v14M5 12h14',ok:'M5 12l5 5L20 7',seta:'M9 5l7 7-7 7',espera:'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9',folha:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',nota:'M4 20l4-1L19 8l-3-3L5 16z',trofeu:'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 20h8',coracao:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.metas}"/></svg>`,tl=(n,c='')=>`<span class="tl ${c}">${ic(n)}</span>`;
 const card=(n,t,c,h,x='')=>`<section class="card ${c}"><h2>${tl(n)}${t}${x?`<small class="sub">${x}</small>`:''}</h2>${h}</section>`;
 let aberto=null;
@@ -160,7 +163,17 @@ const doDia=d=>habs().filter(h=>h.dias.includes(D(d).getDay())&&d>=(h.de||'')&&d
 const nota=d=>{const h=doDia(d).filter(x=>x.base),r=S.days[d]?.h||{};if(!h.length||!h.every(x=>r[x.id]))return 0;return h.every(x=>r[x.id]==='i')?2:1};
 const ini=()=>cfg().inicio||'2027-01-01';
 const cumpridos=()=>Object.keys(S.days).filter(d=>d>=ini()&&nota(d)).length;
-function seq(){let rec=0,c=0;const h=iso(now());for(let d=ini();d<=h;d=iso(plus(D(d),1))){if(nota(d))rec=Math.max(rec,++c);else if(d!==h)c=0}return[c,rec]}
+function seq(){let rec=0,c=0;const h=iso(now()),g={},lim=jogo()?.congelados??0;for(let d=ini();d<=h;d=iso(plus(D(d),1))){const m=d.slice(0,7);if(nota(d))rec=Math.max(rec,++c);else if(d!==h){if(c&&(g[m]||0)<lim)g[m]=(g[m]||0)+1;else c=0}}return[c,rec,g[h.slice(0,7)]||0]}
+/* jogo: as regras vêm dos dados (config/jogo) */
+const jogo=()=>S.config.jogo,fase=()=>{const h=iso(now()),l=jogo()?.fases||[];return l.find(f=>h<=f.ate)||l.at(-1)};
+const conta=(it,a,b)=>{if(it.tipo==='passo')return steps().filter(s=>s.meta===it.de&&s.feito&&s.feito>=a&&s.feito<=b).length;
+  if(it.tipo==='semana')return new Set(Object.keys(S.days).filter(d=>d>=a&&d<=b&&S.days[d][it.de]).map(d=>mon(D(d)))).size;
+  return Object.keys(S.days).filter(d=>d>=a&&d<=b&&(!it.dias||it.dias.includes(D(d).getDay()))&&it.niveis.includes(S.days[d].h?.[it.de])).length};
+function placar(f=fase()){if(!f)return null;const h=iso(now()),w=mon(now()),fw=iso(plus(D(w),6)),lim=(a,b)=>[a>f.de?a:f.de,b<f.ate?b:f.ate];
+  const it=f.itens.map(i=>{const n=conta(i,f.de,f.ate);return{...i,n,p:Math.min(n,i.max)*i.vale}}),[a,b]=lim(w,fw),sm=a<=b?f.itens.reduce((t,i)=>t+Math.min(conta(i,a,b),i.sem)*i.vale,0):0;
+  const total=it.reduce((t,i)=>t+i.p,0),max=it.reduce((t,i)=>t+i.max*i.vale,0),faltam=it.filter(i=>i.min&&i.n<i.min);
+  return{f,it,total,max,sm,smax:f.itens.reduce((t,i)=>t+i.sem*i.vale,0),faltam,ganhou:total>=f.ganha&&!faltam.length,antes:h<f.de,fim:h>f.ate}}
+const comPontos=fn=>{const a=placar();fn();const b=placar();if(a&&b&&b.total!==a.total&&!b.antes&&!b.fim){const n=b.total-a.total;toast(b.ganhou&&!a.ganhou?`Você ganhou: ${b.f.premio}!`:`${n>0?'+':''}${n} ${Math.abs(n)===1?'ponto':'pontos'}. Total: ${b.total}.`)}};
 function aderencia(n){const h=iso(now());let a=0,b=0;for(let i=1;i<=n;i++){const d=iso(plus(now(),-i));if(d<ini()||d>=h)continue;const r=S.days[d]?.h||{};doDia(d).forEach(x=>{b++;if(r[x.id])a++})}return b?a/b:null}
 function passos(g){
   const fs=steps().filter(s=>s.meta===g.id&&s.feito).map(s=>s.feito),n=g.id==='dias90'?cumpridos():fs.length,falta=Math.max(0,g.total-n),h=now();
@@ -217,6 +230,19 @@ const vaz=t=>`<p class="sub">${t}</p>`,setas=(a,x,p)=>`<div class="chips" style=
 function topo(){const h=diaSel(),w=mon(D(h)),hj=iso(now()),r=S.days[h]?.h||{},bs=(h<ini()?habs().filter(x=>x.dias.includes(D(h).getDay())):doDia(h)).filter(x=>x.base),f=bs.filter(x=>!r[x.id]).length;
   return`<div class="wd">${['S','T','Q','Q','S','S','D'].map((l,k)=>{const d=iso(plus(D(w),k)),n=nota(d);return`<span>${l}<i class="${n===2?'f':n?'m':d<hj&&d>=ini()?'x':''} ${d===h?'t':''}">${D(d).getDate()}</i></span>`}).join('')}</div>
   ${bs.length?`<div class="ess">${bs.map(x=>`<b class="${arH(x)} ${r[x.id]?'on':''}">${ic(r[x.id]?'ok':x.id)}${E(x.nome)}</b>`).join('')}</div><p>${f?`${f===1?'Falta 1':'Faltam '+f} para o dia contar.`:'O essencial de hoje está feito.'}</p>`:''}`}
+const coragem=()=>{const w=mon(now()),f=iso(plus(D(w),6));return Object.keys(S.days).some(d=>d>=w&&d<=f&&S.days[d].coragem)};
+const trilha=(p,g,m)=>`<div class="tri"><i style="width:${Math.min(100,p/m*100)}%"></i><u style="left:${g/m*100}%"></u></div>`;
+function jogoMini(){const j=placar();if(!j)return'';
+  return`<a class="jg" href="#metas">${tl('trofeu')}<div><b>${j.antes?'O jogo começa em '+dm(j.f.de):j.ganhou?'Prêmio garantido: '+E(j.f.premio):`${j.total} de ${j.max} pontos`}</b>${trilha(j.total,j.f.ganha,j.max)}<small>${j.antes?`Com ${j.f.ganha} pontos, você ganha: ${E(j.f.premio)}`:`Semana: ${j.sm} de ${j.smax}. ${j.ganhou?'':`Faltam ${Math.max(0,j.f.ganha-j.total)} para: ${E(j.f.premio)}`}`}</small></div>${ic('seta')}</a>`}
+function jogoCard(){const j=placar(),g=jogo();if(!j)return'';const sw=g.semana,[,,cg]=seq();
+  return card('trofeu',E(j.f.nome),'a-pre',`<div class="big">${j.total} de ${j.max}</div>${trilha(j.total,j.f.ganha,j.max)}
+  <p>${j.antes?`Começa em ${dm(j.f.de)}. `:''}${j.ganhou?`<span class="ok">Prêmio garantido: ${E(j.f.premio)}.</span>`:`Com <b>${j.f.ganha} pontos</b>, o prêmio é: <b>${E(j.f.premio)}</b>.`}${j.f.cond?` ${E(j.f.cond)}`:''}</p>
+  ${j.it.map(i=>`<div class="ma" style="grid-template-columns:1fr 84px 62px"><span>${E(i.nome)}<br><small>${i.vale} ${i.vale>1?'pontos':'ponto'} cada${i.min?`, mínimo de ${i.min}`:''}</small></span><div class="bar"><i style="width:${Math.min(100,i.n/i.max*100)}%"></i></div><b style="text-align:right">${i.n} de ${i.max}</b></div>`).join('')}
+  ${j.faltam.length&&j.total>=j.f.ganha?`<p class="ama">Pontos você já tem. Falta o mínimo em: ${j.faltam.map(i=>E(i.nome)).join(', ')}.</p>`:''}
+  <h3 style="margin-top:18px">Nesta semana</h3><p>${j.sm} de ${j.smax} pontos. ${j.sm>=sw.ganha?`<span class="ok">Ganhou: ${E(sw.premio)}.</span>`:`Com ${sw.ganha}, ganha: ${E(sw.premio)}.`}</p>
+  <button data-a="corag" class="ar ${coragem()?'on':''}" style="width:100%" aria-pressed="${coragem()}">${coragem()?'Ação corajosa feita':'Fiz a ação corajosa da semana'}</button><p class="sub">${E(g.coragem||'')}</p>
+  <h3 style="margin-top:18px">Próximos prêmios</h3>${(g.proximos||[]).map(p=>`<div class="row" style="grid-template-columns:auto 1fr"><small style="min-width:74px">${E(p.q)}</small><div><b>${E(p.p)}</b><br><small>${E(p.c)}</small></div></div>`).join('')}
+  <p class="sub">Dias congelados neste mês: ${cg} de ${g.congelados}. Eles seguram a sequência quando um dia falha.</p>`)}
 const V={
 hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h))/864e5),dia=1-falta,[sq,rc]=seq();
   $('ti').textContent=(ontem?'Ontem, ':'')+D(h).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>ontem?c:c.toUpperCase()).replace('-feira','');
@@ -228,6 +254,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   const LV={i:'Ideal',m:'Médio',n:'Mínimo'},CP={i:'ideal',m:'medio',n:'min'};
   const fimB=`<button class="fim" data-a="abre">${ic('sono')}<div><b>${d.fechou?'Dia fechado':'Fechar o dia'}</b><small>${d.fechou?'Toque para rever':'O que fez diferença e as prioridades de amanhã'}</small></div>${ic('seta')}</button>`;
   return`${fechando?painel(h,d,ab,fe):noite&&!ontem&&!d.fechou?fimB:''}
+  ${jogoMini()}
   ${card('lista','Tarefas','a-trab',`<form id="ft"><div class="add" style="margin-top:0"><input id="nt" placeholder="Nova tarefa" aria-label="Nova tarefa" enterkeyhint="done">${mic('nt')}<button class="go mais" aria-label="Anotar">${ic('mais')}</button></div>
   <div class="chips"><button type="button" data-a="area" data-i="trabalho" class="ar a-trab ${area==='trabalho'?'on':''}">Trabalho</button><button type="button" data-a="area" data-i="pessoal" class="ar a-fam ${area==='pessoal'?'on':''}">Pessoal</button></div></form>
   ${[...ab,...fe].map(t=>linhaT(t)).join('')||vaz('Nada anotado. Para lançar várias de uma vez, diga “próxima” entre elas.')}`,ab.length+fe.length?`${fe.length} de ${ab.length+fe.length}`:'')}
@@ -266,7 +293,7 @@ mes(){mesSel??=YM(now());const x=S.months[mesSel]||{},em=goals().find(g=>g.tipo=
   ${card('nota','Quatro perguntas','a-est',`<div class="two">${[['q1','O que funcionou?'],['q2','O que não funcionou?'],['q3','O que ajusto no próximo mês?'],['q4','O que eu ainda faço só porque já gastei tempo nisso?']].map(([k,l])=>`<label><span>${l}</span><textarea id="m-${k}" rows="2" data-a="mest" data-i="${k}">${E(x[k]||'')}</textarea></label>`).join('')}</div>`)}`},
 metas(){const ch=cadeia(ritmo()),gs=goals(),mt=gs.filter(g=>g.tipo!=='sonho'&&!g.fim),so=gs.filter(g=>g.tipo==='sonho'&&!g.fim),fi=gs.filter(g=>g.fim),b=cfg().base,ma=cfg().maas||[];
   $('ti').textContent='Metas';$('st').textContent=`${cumpridos()} de 90 dias cumpridos.`;
-  return`${mt.map(g=>{const p=prev(g,ch),[c,t]=sinal(g.desejada,p);return`<div class="g ${arG(g)}"><div class="hd"><h3>${E(g.titulo)}</h3><button class="txt" data-a="edm" data-i="${E(g.id)}">Editar</button></div>
+  return`${jogoCard()}${mt.map(g=>{const p=prev(g,ch),[c,t]=sinal(g.desejada,p);return`<div class="g ${arG(g)}"><div class="hd"><h3>${E(g.titulo)}</h3><button class="txt" data-a="edm" data-i="${E(g.id)}">Editar</button></div>
     <span class="sin ${c}">${t}</span>${p.mensal?'':`<div class="dt"><span><small>Desejada</small><br><b>${fm(g.desejada)}</b></span><span><small>Prevista</small><br><b>${p.real?fm(p.real):p.espera?'sem dado':'sem previsão'}</b></span></div>`}
     <div class="bar"><i style="width:${Math.min(100,Math.max(0,p.pc||0))}%"></i></div><small>${p.txt}${g.nota?'. '+E(g.nota):''}</small>
     ${g.tipo==='passos'&&g.id!=='dias90'?` <button class="txt" data-a="mais" data-i="${E(g.id)}">Registrar 1 agora</button>`:''}</div>`}).join('')||vaz('Nenhuma meta ainda.')}
@@ -307,6 +334,7 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
+corag(){comPontos(()=>{const w=mon(now()),f=iso(plus(D(w),6)),t=Object.keys(S.days).filter(d=>d>=w&&d<=f&&S.days[d].coragem);if(t.length)t.forEach(d=>{const x={...S.days[d]};delete x.coragem;save('days',d,x)});else{const h=iso(now());save('days',h,{...(S.days[h]||{}),coragem:true})}})},
 troca(i){aberto=i;draw()},
 tema(i){try{localStorage.setItem('mp.tema',i)}catch{}i==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=i;draw()},
 sinc(){$('dl').close();MP.sincronizar();toast('Tentando de novo.')},
@@ -325,7 +353,7 @@ cortd(i){$('dl').close();A.cort(i)},
 delt(i,b){if(b.dataset.c){$('dl').close();del('tasks',i)}else{b.dataset.c=1;b.textContent='Toque de novo para apagar'}},
 delg(i,b){if(b.dataset.c){$('dl').close();del('gastos',i)}else{b.dataset.c=1;b.textContent='Toque de novo para apagar'}},
 edg(i){const g=S.gastos[i];dlg(`<form><h2 style="margin:0">Editar gasto</h2><div class="duo"><label><span>Valor</span><input id="x-v" inputmode="decimal" value="${String(g.v).replace('.',',')}" required></label><label><span>Dia</span><input type="date" id="x-d" value="${E(g.d)}" required></label></div><label><span>O que foi</span><input id="x-t" value="${E(g.t)}"></label><label><span>Categoria</span><select id="x-c">${CAT.map(([n])=>`<option ${n===g.cat?'selected':''}>${n}</option>`).join('')}</select></label><label class="cx"><input type="checkbox" id="x-k" ${g.cartao?'checked':''}><span>No cartão</span></label><p id="x-e" class="late" aria-live="polite"></p><div class="end"><button type="button" class="txt" data-a="delg" data-i="${E(i)}">Apagar</button><button type="button" data-a="x">Cancelar</button><button class="go">Salvar</button></div></form>`,()=>{const v=num(val('x-v'));if(!(v>0)){$('x-e').textContent='Digite só o valor, como 45,90.';return false}save('gastos',i,{v,d:val('x-d'),t:val('x-t')||'Gasto',cat:val('x-c'),cartao:$('x-k').checked})})},
-hab(i,b){const[h,d]=day();d.h??={};d.h[i]===b.dataset.n?delete d.h[i]:d.h[i]=b.dataset.n;aberto=null;save('days',h,d)},
+hab(i,b){const[h,d]=day();d.h??={};d.h[i]===b.dataset.n?delete d.h[i]:d.h[i]=b.dataset.n;aberto=null;comPontos(()=>save('days',h,d))},
 abre(){fechando=true;draw();$('pf')?.scrollIntoView({block:'start'})},nfecha(){fechando=false;draw()},
 dest(i){destaque=i;const[h,d]=day();d.destaque=i;save('days',h,d)},tipo(i){if(destaque)mudaT(destaque,{tipo:S.tasks[destaque].tipo===i?null:i})},
 av(i){const[h,d]=day();d.avanco=i;save('days',h,d)},
@@ -333,7 +361,7 @@ fecha(){const[h,d]=day();let n=0;tasks().filter(t=>!t.s&&t.d<=h).forEach(t=>{n++
 imp(i){const t=S.tasks[i];dlg(`<form><h2 style="margin:0">Impacto</h2><p>${E(t.t)}</p><label><span>Se você não tivesse feito isso, o que aconteceria?</span><textarea id="i-t" rows="3">${E(t.impacto||'')}</textarea></label><label><span>Tipo</span><select id="i-k"><option value="">Escolher</option>${TIPO.map(k=>`<option ${t.tipo===k?'selected':''}>${k}</option>`).join('')}</select></label><label><span>Número, se houver (ex.: 2 horas por semana)</span><input id="i-n" value="${E(t.numero||'')}"></label><label class="cx"><input type="checkbox" id="i-m" ${t.medido?'checked':''}><span>Número medido, não estimado</span></label><div class="end"><button type="button" data-a="tk" data-i="${E(i)}" data-f="1">Desmarcar feita</button><button type="button" data-a="x">Cancelar</button><button class="go">Salvar</button></div></form>`,()=>mudaT(i,{impacto:val('i-t')||null,tipo:val('i-k')||null,numero:val('i-n')||null,medido:$('i-m').checked}))},
 hm(i){hisSel=addM(hisSel,+i);draw()},fil(i){filtro=i;draw()},
 cph(){const l=doHist().reverse();copia(`Histórico de ${MES[+hisSel.slice(5)-1]} de ${hisSel.slice(0,4)}\n\n`+l.map(t=>`${dm(t.feita)} | ${t.t}${t.tipo?' | '+t.tipo:''}${t.impacto?' | Sem isso: '+t.impacto:''}${t.numero?` | ${t.numero} (${t.medido?'medido':'estimado'})`:''}`).join('\n'),'Histórico copiado. Cole no chat do Claude.')},
-passo(i){const s={...S.steps[i]};s.feito=s.feito?null:iso(now());save('steps',i,s)},
+passo(i){const s={...S.steps[i]};s.feito=s.feito?null:iso(now());comPontos(()=>save('steps',i,s))},
 edp(id){const s=S.steps[id];dlg(`<form><h2 style="margin:0">Editar passo</h2><label><span>Passo</span><input id="s-t" value="${E(s.titulo)}" required></label><label><span>Meta</span><select id="s-m">${opMeta(s.meta)}</select></label><label><span>Semana de</span><input id="s-w" type="date" value="${E(s.semana)}" required></label><div class="end"><button type="button" class="txt" data-a="dels" data-i="${E(id)}">Apagar</button><button type="button" data-a="adia" data-i="${E(id)}">Adiar 1 semana</button><button class="go">Salvar</button></div></form>`,()=>save('steps',id,{...s,titulo:val('s-t'),meta:val('s-m')||null,semana:mon(D(val('s-w')))}))},
 edm:edM,nm(){edM()},x(){$('dl').close()},
 dels(i,b){if(b.dataset.c){$('dl').close();del('steps',i)}else{b.dataset.c=1;b.textContent='Toque de novo para apagar'}},
