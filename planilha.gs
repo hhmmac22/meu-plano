@@ -11,11 +11,17 @@ function chave_() {
   return k;
 }
 function mostrarLink() {
-  var u = ScriptApp.getService().getUrl();
-  var t = u && /\/exec$/.test(u)
-    ? '<p>Abra este link no celular. Ele dá acesso aos seus dados: não envie a ninguém.</p><textarea style="width:100%;height:170px" onclick="this.select()">' + APP + '#conectar=' + Utilities.base64EncodeWebSafe(JSON.stringify({ u: u, k: chave_() })).replace(/=+$/, '') + '</textarea>'
-    : '<p>Falta implantar: no Apps Script, clique em Implantar, Nova implantação, App da Web.</p>';
-  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(t).setWidth(460).setHeight(280), 'Conectar o celular');
+  var ui = SpreadsheetApp.getUi(), p = PropertiesService.getScriptProperties(), certo = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+  var u = p.getProperty('u') || ScriptApp.getService().getUrl() || '';
+  if (!certo.test(u)) {
+    var r = ui.prompt('Conectar o celular', 'Cole aqui o URL do app da Web, que termina em /exec. Ele aparece ao concluir a implantação.', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return;
+    u = r.getResponseText().trim();
+    if (!certo.test(u)) { ui.alert('Esse endereço não parece certo. Ele começa com https://script.google.com/macros/s/ e termina em /exec.'); return; }
+  }
+  p.setProperty('u', u);
+  var link = APP + '#conectar=' + Utilities.base64EncodeWebSafe(JSON.stringify({ u: u, k: chave_() })).replace(/=+$/, '');
+  ui.showModalDialog(HtmlService.createHtmlOutput('<p>No app do celular, toque em Conectar e cole este link. Ele dá acesso aos seus dados: não envie a ninguém.</p><textarea style="width:100%;height:170px" onclick="this.select()">' + link + '</textarea>').setWidth(460).setHeight(280), 'Conectar o celular');
 }
 function aba_() {
   var s = SpreadsheetApp.getActive(), a = s.getSheetByName(ABA);
