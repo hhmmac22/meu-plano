@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /* Meu plano: ponte entre o app e a planilha. Cole em Extensões > Apps Script. */
 var APP = 'https://hhmmac22.github.io/meu-plano/';
 var ABA = 'dados';
