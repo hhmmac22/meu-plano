@@ -256,8 +256,14 @@ function lerMapa(h){const x=S.config.astro?.dias?.[h],l=S.config.leitura?.[h];if
   ${ant.length?`<section><h3>Dias anteriores</h3><dl>${ant.map(d=>`<div><dt>${dm(d)}</dt><dd>${E(S.config.astro.dias[d].t)}</dd></div>`).join('')}</dl></section>`:''}
   <p class="sub">Leitura simbólica, para refletir. Se contrariar o plano, vale o plano.</p><div class="end"><button class="go">Fechar</button></div></form>`}
 const tv=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+p2(m)+':'+p2(s%60):m+':'+p2(s%60)};
-function cardAulas(h){const x=S.config.videos?.[h];if(!x?.i?.length)return'';const v=S.days[h]?.vistos||{},f=x.i.filter(i=>v[i[0]]).length,t=x.i.reduce((a,i)=>a+i[1],0);
-  return card('leitura','Faculdade Atlas','a-est',`<p style="margin-top:0"><b>${E(x.t)}</b></p>${x.n?`<p>${E(x.n)}</p>`:''}${x.i.map(i=>`<div class="row"><button class="ck ar a-est ${v[i[0]]?'f':''}" data-a="visto" data-i="${E(i[0])}" aria-pressed="${!!v[i[0]]}" aria-label="Vídeo assistido: ${E(i[2])}">${v[i[0]]?ic('ok'):''}</button><div><a href="https://www.youtube.com/watch?v=${encodeURIComponent(i[0])}" target="_blank" rel="noopener" class="aula">${E(i[2])}</a><br><small>${i[3]?E(i[3])+' · ':''}${tv(i[1])}</small></div></div>`).join('')}`,`${f} de ${x.i.length} · ${hm(t/60)}`)}
+const vistoEm=(d,id)=>!!S.days[d]?.vistos?.[id];
+function assiduidade(){const b=S.config.aulas;if(!b)return null;const hj=iso(now());let f=b.feitas,t=b.total;Object.entries(S.config.videos||{}).forEach(([d,x])=>{if(d<b.de||d>hj||!x.i?.length)return;const ok=x.i.every(i=>vistoEm(d,i[0]));if(ok){f++;t++}else if(d<hj)t++});return{f,t,p:t?Math.round(f/t*100):0}}
+function cardAulas(h){const V=S.config.videos||{},x=V[h],sex=D(h).getDay()===5,de=S.config.aulas?.de||'';
+  const sem=sex?[4,3,2,1].map(k=>iso(plus(D(h),-k))).filter(d=>V[d]?.i?.length&&d>=de):[];
+  if(!x?.i?.length&&!sem.length)return'';
+  const ls=x?.i?.length?x.i.map(i=>[h,i]):sem.flatMap(d=>V[d].i.filter(i=>!vistoEm(d,i[0])).map(i=>[d,i])),rep=!x?.i?.length,t=ls.reduce((a,[,i])=>a+i[1],0),a=assiduidade();
+  const pe=a?`<p class="sub">Assiduidade: ${a.f} de ${a.t} manhãs com aula, ${a.p}%.</p>`:'';
+  return card('leitura','Faculdade Atlas','a-est',`${rep?(ls.length?`<p style="margin-top:0"><b>Faltou ver na semana</b></p><p>Ao marcar, o dia de origem fica completo.</p>`:`<p style="margin-top:0"><b>Semana em dia</b></p><p>Você viu tudo de segunda a quinta. Nada a repor.</p>`):`<p style="margin-top:0"><b>${E(x.t)}</b></p>${x.n?`<p>${E(x.n)}</p>`:''}`}${ls.map(([d,i])=>{const v=vistoEm(d,i[0]);return`<div class="row"><button class="ck ar a-est ${v?'f':''}" data-a="visto" data-i="${d}|${E(i[0])}" aria-pressed="${v}" aria-label="Vídeo assistido: ${E(i[2])}">${v?ic('ok'):''}</button><div><a href="https://www.youtube.com/watch?v=${encodeURIComponent(i[0])}" target="_blank" rel="noopener" class="aula">${E(i[2])}</a><br><small>${i[3]?E(i[3])+' · ':''}${tv(i[1])}${rep?' · '+D(d).toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira',''):''}</small></div></div>`}).join('')}${pe}`,rep?(ls.length?hm(t/60):''):`${ls.filter(([d,i])=>vistoEm(d,i[0])).length} de ${ls.length} · ${hm(t/60)}`)}
 let astroAberto=false;
 function cardAstro(h){const a=S.config.astro;if(!a)return'';const x=a.dias?.[h],l=S.config.sinais?.lista||[],hj=l.find(i=>i.d===h),px=l.filter(i=>i.d>h).slice(0,3),pt=c=>`<i class="pt ${c==='r'?'pr':'pv'}"></i>`,nm=c=>c==='r'?'Alerta':'Oportunidade',s=hj?hj.c:x?.n==='bom'?'v':'';
   const selo=hj||x?.n==='bom'?`${pt(s)} ${nm(s)}`:x?.n==='atencao'?'<i class="pt pa"></i> Atenção':'Dia leve';
@@ -371,7 +377,7 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
-visto(i){const[h,d]=day();const v={...(d.vistos||{})};v[i]?delete v[i]:v[i]=1;d.vistos=v;save('days',h,d)},
+visto(i){const k=i.indexOf('|'),h=i.slice(0,k),id=i.slice(k+1),d=structuredClone(S.days[h]||{}),v={...(d.vistos||{})};v[id]?delete v[id]:v[id]=1;d.vistos=v;save('days',h,d)},
 lerm(i){dlg(lerMapa(i),()=>{});$('dl').scrollTop=0;$('mp-t').focus({preventScroll:true})},
 astro(){astroAberto=!astroAberto;draw()},
 vira(i){mudaT(i,{area:'pessoal',d:iso(now()),adiou:0});A.edt(i)},
