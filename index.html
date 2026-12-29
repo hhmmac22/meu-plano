@@ -101,6 +101,7 @@ dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:m
 .mapa{gap:20px!important}.mapa h2:focus{outline:0}.mapa h3{margin:0 0 6px;font-size:16px;color:var(--trab-t,inherit)}.mapa p{line-height:1.6}.mapa ol{margin:6px 0 12px;padding-left:22px;display:grid;gap:8px}.mapa dl{margin:8px 0 0}.mapa dl div{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.mapa dt{font-weight:600;font-size:14px}.mapa dd{margin:0;font-size:15px}.mapa .no{background:var(--card,transparent);border-radius:16px;padding:14px}
 .qg{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.qg button{min-width:0;min-height:46px;padding:0;border-radius:12px;font-variant-numeric:tabular-nums;font-weight:600}.qg button[aria-pressed=true]{background:var(--din);border-color:var(--din);color:light-dark(#fff,#06150e)}.q141 .end{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 14px}
 .tx{display:grid;grid-template-columns:1fr 84px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tx small{display:block;line-height:1.4}.tx>div{overflow-wrap:anywhere}.tre .end{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 14px}
+.ano{margin-top:12px}.ano summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.am{display:grid;grid-template-columns:92px 1fr auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 6px}.am span{font-weight:400;overflow-wrap:anywhere}.am i{color:var(--sub);font-style:normal}.am em{font-style:normal}.am[aria-current]{background:var(--soft)}
 dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .cx{display:flex!important;gap:10px;align-items:center}.cx input{width:24px;min-height:24px;flex:none}.cx span{margin:0;color:inherit;font-size:16px}
 #toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;z-index:9}#toast:empty{display:none}
@@ -246,6 +247,7 @@ const mic=i=>`<button type="button" class="mic ${ouvindo===i?'on':''}" data-a="m
 const diaSel=()=>ontem?iso(plus(now(),-1)):iso(now());
 const TIPO=['Tempo','Dinheiro','Risco','Qualidade','Pessoas','Responsabilidade nova'];
 
+let anoAb=false;addEventListener('toggle',e=>{if(e.target.className==='ano')anoAb=e.target.open},true);
 const lk=(u,t)=>`<a class="bt" href="${u}" target="_blank" rel="noopener">${ic('folha')}${t}</a>`,PLN=k=>cfg().links?.[k]?lk(E(cfg().links[k]),k==='renda'?'Renda Extra':'Controle de Tetos'):'';
 const vaz=t=>`<p class="sub">${t}</p>`,setas=(a,x,p)=>`<div class="chips" style="margin-top:0"><button data-a="${a}" data-i="-1">${x}</button><button data-a="${a}" data-i="1">${p}</button></div>`;
 function topo(){const h=diaSel(),w=mon(D(h)),hj=iso(now()),r=S.days[h]?.h||{},bs=(h<ini()?habs().filter(x=>x.dias.includes(D(h).getDay())):doDia(h)).filter(x=>x.base),f=bs.filter(x=>!r[x.id]).length;
@@ -349,6 +351,7 @@ mes(){mesSel??=YM(now());const x=S.months[mesSel]||{},em=goals().find(g=>g.tipo=
   const res=x.renda!=null&&x.gastos!=null?x.renda-x.gastos:null,I=(k,l)=>`<label><span>${l}</span><input inputmode="decimal" id="m-${k}" data-a="mes" data-i="${k}" value="${x[k]!=null?String(x[k]).replace('.',','):''}" placeholder="R$"></label>`;
   const cs=CAT.map(([n])=>[n,soma(gMes(mesSel).filter(g=>g.cat===n))]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
   return`${setas('mm','Mês anterior','Próximo mês')}
+  ${card('metas','Marco do mês','a-pre',`<p style="margin-top:0">Se só uma coisa acontecer neste mês, qual faz o mês valer?</p><label><span>Meu marco</span><textarea id="m-marco" rows="2" data-a="mest" data-i="marco">${E(x.marco||'')}</textarea></label>${x.marco?`<button data-a="marco" class="ar ${x.marcoOk?'on':''}" aria-pressed="${!!x.marcoOk}" style="width:100%;margin-top:10px">${x.marcoOk?'Aconteceu':'Marcar que aconteceu'}</button>`:''}<details class="ano" ${anoAb?'open':''}><summary>Ver ${mesSel.slice(0,4)} numa página</summary>${MES.map((n,k)=>{const ym=mesSel.slice(0,4)+'-'+p2(k+1),y=S.months[ym]||{};return`<button class="am" data-a="irm" data-i="${ym}" ${ym===mesSel?'aria-current="true"':''}><b>${tit(n)}</b><span>${y.marco?E(y.marco):'<i>Sem marco</i>'}</span><em class="ok">${y.marcoOk?'Feito':''}</em></button>`}).join('')}</details>`)}
   ${mt!=null?card('mes','Renda extra','a-din',`<div class="big">${x.nova!=null?R(x.nova):'Sem dado'}</div><div class="bar"><i style="width:${Math.min(100,(x.nova||0)/mt*100)}%;background:var(--din)"></i></div><p>Meta de ${R(mt)}. ${x.nova!=null?(x.nova>=mt?`<span class="ok">Bateu, com ${R(x.nova-mt)} a mais.</span>`:`<span class="late">Faltaram ${R(mt-x.nova)}.</span>`)+` Regra: ${R(x.nova*.9)} para a dívida e ${R(x.nova*.1)} para os prêmios.`:''}</p>`):''}
   ${em?card('metas',E(em.titulo),'a-din',`<div class="big">${R(alvo)} por mês</div><p>É o que precisa ser pago além da parcela para acabar até ${fm(em.desejada)}. ${rt!=null?(alvo>rt?`<span class="late">Seu ritmo é ${R(rt)}. Faltam ${R(alvo-rt)}.</span>`:'<span class="ok">Você está no ritmo.</span>'):'Seu ritmo aparece no primeiro fechamento.'}</p>`):''}
   ${card('dinheiro','Gastos no app','a-din',cs.map(([n,v])=>`<div class="ma" style="grid-template-columns:minmax(96px,150px) 1fr auto"><span>${E(n)}</span><div class="bar"><i style="width:${v/cs[0][1]*100}%;background:var(--din)"></i></div><b>${R(v)}</b></div>`).join('')||vaz('Nenhum gasto lançado neste mês.'),R2(ap))}
@@ -397,6 +400,8 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
+marco(){const x={...(S.months[mesSel]||{})};x.marcoOk?delete x.marcoOk:x.marcoOk=iso(now());save('months',mesSel,x)},
+irm(i){anoAb=true;mesSel=i;draw();scrollTo(0,0)},
 treino(h){abreTreino(h,fichaDia(h))},
 trocaT(i){const[h,k]=i.split('|');$('dl').close();abreTreino(h,k)},
 quadro(){dlg(quadro141(),()=>{});$('dl').scrollTop=0},
