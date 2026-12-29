@@ -82,7 +82,7 @@ label span{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}
 a.bt{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:12px;color:var(--din-t);font-weight:600;text-decoration:none;gap:9px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{padding-inline:12px}
 .mic[hidden]{display:none}label+.mic{margin-top:8px;width:46px;padding:0;display:grid;place-items:center}label+.mic[hidden]{display:none}.mic.on{background:var(--late);color:var(--bg);animation:pu 1.1s infinite alternate}@keyframes pu{to{opacity:.6}}
-.pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px}.pr{background:var(--late)}.pv{background:var(--din)}.pa{background:var(--ama)}.noplano{border-top:1px solid var(--line,#8884);padding-top:8px}
+.aula{display:inline-block;padding:4px 0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px}.pr{background:var(--late)}.pv{background:var(--din)}.pa{background:var(--ama)}.noplano{border-top:1px solid var(--line,#8884);padding-top:8px}
 .late{color:var(--late);font-weight:600}.ok{color:var(--din-t);font-weight:600}.ama{color:var(--ama);font-weight:600}
 .trab{color:var(--trab-t);font-weight:600}.pess{color:var(--fam-t);font-weight:600}
 .big{font:700 29px/1.1 "Familjen Grotesk",sans-serif}
@@ -255,6 +255,9 @@ function lerMapa(h){const x=S.config.astro?.dias?.[h],l=S.config.leitura?.[h];if
   <section class="no"><h3>No seu plano</h3><p>${E(l.l)}</p><p><b>Hoje:</b> ${E(x.h)}</p></section>
   ${ant.length?`<section><h3>Dias anteriores</h3><dl>${ant.map(d=>`<div><dt>${dm(d)}</dt><dd>${E(S.config.astro.dias[d].t)}</dd></div>`).join('')}</dl></section>`:''}
   <p class="sub">Leitura simbólica, para refletir. Se contrariar o plano, vale o plano.</p><div class="end"><button class="go">Fechar</button></div></form>`}
+const tv=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+p2(m)+':'+p2(s%60):m+':'+p2(s%60)};
+function cardAulas(h){const x=S.config.videos?.[h];if(!x?.i?.length)return'';const v=S.days[h]?.vistos||{},f=x.i.filter(i=>v[i[0]]).length,t=x.i.reduce((a,i)=>a+i[1],0);
+  return card('leitura','Faculdade Atlas','a-est',`<p style="margin-top:0"><b>${E(x.t)}</b></p>${x.n?`<p>${E(x.n)}</p>`:''}${x.i.map(i=>`<div class="row"><button class="ck ar a-est ${v[i[0]]?'f':''}" data-a="visto" data-i="${E(i[0])}" aria-pressed="${!!v[i[0]]}" aria-label="Vídeo assistido: ${E(i[2])}">${v[i[0]]?ic('ok'):''}</button><div><a href="https://www.youtube.com/watch?v=${encodeURIComponent(i[0])}" target="_blank" rel="noopener" class="aula">${E(i[2])}</a><br><small>${i[3]?E(i[3])+' · ':''}${tv(i[1])}</small></div></div>`).join('')}`,`${f} de ${x.i.length} · ${hm(t/60)}`)}
 let astroAberto=false;
 function cardAstro(h){const a=S.config.astro;if(!a)return'';const x=a.dias?.[h],l=S.config.sinais?.lista||[],hj=l.find(i=>i.d===h),px=l.filter(i=>i.d>h).slice(0,3),pt=c=>`<i class="pt ${c==='r'?'pr':'pv'}"></i>`,nm=c=>c==='r'?'Alerta':'Oportunidade',s=hj?hj.c:x?.n==='bom'?'v':'';
   const selo=hj||x?.n==='bom'?`${pt(s)} ${nm(s)}`:x?.n==='atencao'?'<i class="pt pa"></i> Atenção':'Dia leve';
@@ -285,6 +288,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   return`${fechando?painel(h,d,ab,fe):noite&&!ontem&&!d.fechou?fimB:''}
   ${jogoMini()}
   ${cardAstro(h)}
+  ${cardAulas(h)}
   ${card('lista','Tarefas','a-trab',`<form id="ft"><div class="add" style="margin-top:0"><input id="nt" placeholder="Nova tarefa" aria-label="Nova tarefa" enterkeyhint="done">${mic('nt')}<button class="go mais" aria-label="Anotar">${ic('mais')}</button></div>
   <div class="chips"><button type="button" data-a="area" data-i="trabalho" class="ar a-trab ${area==='trabalho'?'on':''}">Trabalho</button><button type="button" data-a="area" data-i="pessoal" class="ar a-fam ${area==='pessoal'?'on':''}">Pessoal</button><button type="button" data-a="area" data-i="ideia" class="ar a-est ${area==='ideia'?'on':''}">Ideia</button></div>${area==='ideia'?'<p class="sub">Só para tirar da cabeça. Fica guardada, sem data, e você decide no domingo.</p>':''}</form>
   ${[...ab,...fe].map(t=>linhaT(t)).join('')||vaz('Nada anotado. Para lançar várias de uma vez, diga “próxima” entre elas.')}`,ab.length+fe.length?`${fe.length} de ${ab.length+fe.length}`:'')}
@@ -367,6 +371,7 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
+visto(i){const[h,d]=day();const v={...(d.vistos||{})};v[i]?delete v[i]:v[i]=1;d.vistos=v;save('days',h,d)},
 lerm(i){dlg(lerMapa(i),()=>{});$('dl').scrollTop=0;$('mp-t').focus({preventScroll:true})},
 astro(){astroAberto=!astroAberto;draw()},
 vira(i){mudaT(i,{area:'pessoal',d:iso(now()),adiou:0});A.edt(i)},
