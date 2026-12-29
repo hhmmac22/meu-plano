@@ -100,6 +100,7 @@ a.bt{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;bor
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 28px));padding:20px;max-height:88vh;overflow:auto}
 .mapa{gap:20px!important}.mapa h2:focus{outline:0}.mapa h3{margin:0 0 6px;font-size:16px;color:var(--trab-t,inherit)}.mapa p{line-height:1.6}.mapa ol{margin:6px 0 12px;padding-left:22px;display:grid;gap:8px}.mapa dl{margin:8px 0 0}.mapa dl div{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.mapa dt{font-weight:600;font-size:14px}.mapa dd{margin:0;font-size:15px}.mapa .no{background:var(--card,transparent);border-radius:16px;padding:14px}
 .qg{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.qg button{min-width:0;min-height:46px;padding:0;border-radius:12px;font-variant-numeric:tabular-nums;font-weight:600}.qg button[aria-pressed=true]{background:var(--din);border-color:var(--din);color:light-dark(#fff,#06150e)}.q141 .end{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 14px}
+.tx{display:grid;grid-template-columns:1fr 84px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tx small{display:block;line-height:1.4}.tx>div{overflow-wrap:anywhere}.tre .end{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 14px}
 dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .cx{display:flex!important;gap:10px;align-items:center}.cx input{width:24px;min-height:24px;flex:none}.cx span{margin:0;color:inherit;font-size:16px}
 #toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;z-index:9}#toast:empty{display:none}
@@ -169,6 +170,20 @@ const nota=d=>{const h=doDia(d).filter(x=>x.base),r=S.days[d]?.h||{};if(!h.lengt
 const ini=()=>cfg().inicio||'2027-01-01';
 const cumpridos=()=>Object.keys(S.days).filter(d=>d>=ini()&&nota(d)).length;
 function seq(){let rec=0,c=0;const h=iso(now()),g={},lim=jogo()?.congelados??0;for(let d=ini();d<=h;d=iso(plus(D(d),1))){const m=d.slice(0,7);if(nota(d))rec=Math.max(rec,++c);else if(d!==h){if(c&&(g[m]||0)<lim)g[m]=(g[m]||0)+1;else c=0}}return[c,rec,g[h.slice(0,7)]||0]}
+/* treino: a ficha vem dos dados (config/treino); as cargas ficam no dia */
+const fichaDia=h=>{const T=S.config.treino?.treinos;if(!T)return null;const k=S.days[h]?.treino?.t||Object.keys(T).find(k=>T[k].dias.includes(D(h).getDay()));return k&&T[k]?k:null};
+const ultCarga=(n,h)=>{const d=Object.keys(S.days).filter(d=>d<h&&S.days[d].treino?.c?.[n]!=null).sort().at(-1);return d?{d,v:S.days[d].treino.c[n]}:null};
+const kg=v=>String(v).replace('.',',')+' kg';
+function cardTreino(h){const k=fichaDia(h);if(!k)return'';const t=S.config.treino.treinos[k],c=S.days[h]?.treino?.c||{},n=t.exs.filter(e=>c[e.n]!=null).length;
+  return card('movimento',`Treino ${E(k)}: ${E(t.nome.toLowerCase())}`,'a-sau',`<p style="margin-top:0">${t.exs.length} exercícios.${n?` Carga anotada em ${n}.`:''}</p><button data-a="treino" data-i="${h}" style="width:100%">${n?'Continuar anotando':'Abrir ficha e anotar cargas'}</button>`)}
+function formTreino(h,k){const T=S.config.treino.treinos,t=T[k],c=S.days[h]?.treino?.c||{};
+  return`<form class="tre a-sau"><h2 style="margin:0">Treino ${E(k)}: ${E(t.nome.toLowerCase())}</h2><div class="chips" style="margin:0">${Object.keys(T).map(x=>`<button type="button" class="ar ${x===k?'on':''}" data-a="trocaT" data-i="${h}|${E(x)}" aria-pressed="${x===k}">Treino ${E(x)}</button>`).join('')}</div>
+  ${t.exs.map((e,i)=>{const u=ultCarga(e.n,h);return`<div class="tx"><div><b>${E(e.n)}</b><small>${e.s} séries de ${E(e.r)}${e.c?(/^[↑↓]+$/.test(e.c)?' · carga\u00a0':' · ')+E(e.c):''}</small><small>${u?`Última: <b>${kg(u.v)}</b> em ${dm(u.d)}`:'Sem carga anterior'}</small></div><label><span>kg</span><input inputmode="decimal" autocomplete="off" data-ex="${i}" aria-label="Carga em kg, ${E(e.n)}" value="${c[e.n]!=null?String(c[e.n]).replace('.',','):''}"></label></div>`}).join('')}
+  <p class="sub" id="tr-e" aria-live="polite">Cada carga é salva assim que você sai do campo.</p><div class="end"><button class="go">Fechar</button></div></form>`}
+function abreTreino(h,k){const T=S.config.treino.treinos;dlg(formTreino(h,k),()=>{});$('dl').scrollTop=0;
+  $('dl').querySelector('form').onchange=e=>{const i=e.target.dataset.ex;if(i==null)return;e.stopPropagation();const n=T[k].exs[i].n,tx=e.target.value.trim(),v=tx?Number(tx.replace(',','.')):null;
+    if(tx&&!(v>=0&&v<1000)){$('tr-e').innerHTML='<span class="late">Digite só o número da carga, como 22,5.</span>';return}
+    const d=structuredClone(S.days[h]||{}),c={...(d.treino?.c||{})};v==null?delete c[n]:c[n]=v;if(Object.keys(c).length)d.treino={t:k,c};else delete d.treino;save('days',h,d);$('tr-e').textContent=v==null?'Carga apagada.':'Salvo: '+n+', '+kg(v)+'.'}}
 /* jogo: as regras vêm dos dados (config/jogo) */
 const jogo=()=>S.config.jogo,fase=()=>{const h=iso(now()),l=jogo()?.fases||[];return l.find(f=>h<=f.ate)||l.at(-1)};
 const conta=(it,a,b)=>{if(it.tipo==='passo')return steps().filter(s=>s.meta===it.de&&s.feito&&s.feito>=a&&s.feito<=b).length;
@@ -304,6 +319,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   ${[...ab,...fe].map(t=>linhaT(t)).join('')||vaz('Nada anotado. Para lançar várias de uma vez, diga “próxima” entre elas.')}`,ab.length+fe.length?`${fe.length} de ${ab.length+fe.length}`:'')}
   ${es.length?card('espera','Esperando alguém','a-fam',es.map(t=>`<div class="row"><button class="ck" data-a="tk" data-i="${E(t.id)}" aria-label="Concluir ${E(t.t)}"></button><div><b>${E(t.t)}</b><br><small>${E(t.quem||'Alguém')}${t.cobrar?(t.cobrar<=h?` · <span class="late">cobrar hoje</span>`:' · cobrar em '+dm(t.cobrar)):''}</small></div><button class="txt" data-a="edt" data-i="${E(t.id)}">Editar</button></div>`).join('')):''}
   ${card('ok',falta>0?'Hábitos, em teste':'Hábitos','a-oli',hs.map(x=>{const k=niv(x,h),v=r[x.id],ja=v&&aberto!==x.id;return`<div class="hb ${arH(x)} ${v?'ja':''}"><div class="hh">${tl(x.id)}<div><b>${E(x.nome)}</b><small>${ja?`${LV[v]||'Feito'}: ${E(k[CP[v]]||'')}`:E(x.dica||(x.base?'Conta para o dia':'Soma, não derruba o dia'))}</small></div>${ja?`<button class="txt" data-a="troca" data-i="${E(x.id)}">Trocar</button>`:''}</div>${ja?'':`<div class="sg">${['n','m','i'].map(c=>`<button data-a="hab" data-i="${E(x.id)}" data-n="${c}" aria-pressed="${v===c}"><b>${LV[c]}</b>${E(k[CP[c]])}</button>`).join('')}</div>`}</div>`}).join('')||vaz('Nenhum hábito previsto.'),hs.length?`${hs.filter(x=>r[x.id]).length} de ${hs.length}`:'')}
+  ${cardTreino(h)}
   ${cardVideo()}
   ${cardLivro()}
   ${card('sono','Sono desta noite','a-sau',`<div class="duo"><label><span>Deitei às</span><input type="time" id="deitou" data-a="hora" value="${E(d.deitou||'')}"></label><label><span>Acordei às</span><input type="time" id="acordou" data-a="hora" value="${E(d.acordou||'')}"></label></div>${hh?`<p class="${hh>=6.5?'ok':'late'}">${Math.floor(Math.round(hh*60)/60)}h${p2(Math.round(hh*60)%60)} na cama. A meta é dormir de 6h30 a 7h.</p>`:''}`)}
@@ -381,6 +397,8 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
+treino(h){abreTreino(h,fichaDia(h))},
+trocaT(i){const[h,k]=i.split('|');$('dl').close();abreTreino(h,k)},
 quadro(){dlg(quadro141(),()=>{});$('dl').scrollTop=0},
 q(i){const m={...(S.config.desafio?.m||{})};m[i]?delete m[i]:m[i]=iso(now());const d=$('dl'),t=d.scrollTop;save('config','desafio',{m});const nv=document.createElement('div');nv.innerHTML=quadro141();const f=d.querySelector('form'),g=nv.firstChild;g.onsubmit=f.onsubmit;f.replaceWith(g);d.scrollTop=t;d.querySelector(`[data-i="${i}"][data-a=q]`)?.focus({preventScroll:true})},
 visto(i){const k=i.indexOf('|'),h=i.slice(0,k),id=i.slice(k+1),d=structuredClone(S.days[h]||{}),v={...(d.vistos||{})};v[id]?delete v[id]:v[id]=1;d.vistos=v;save('days',h,d)},
