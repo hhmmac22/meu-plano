@@ -277,6 +277,7 @@ function edM(id){const g=id?S.goals[id]:{tipo:'sonho'},T=g.tipo,fx=!['sonho','pa
     if($('g-k')){n.tipo=val('g-k');n.total=num(val('g-n'));if(n.tipo!=='sonho'&&!(n.total>0)){$('g-e').textContent='Informe um total maior que zero.';return false}if(n.tipo==='passos')n.inicio??=iso(now())}
     n.ordem??=50+Object.keys(S.goals).length;save('goals',id||uid(),n)})}
 const A={
+sinc(){$('dl').close();MP.sincronizar();toast('Tentando de novo.')},
 dia(i){ontem=i==='1';fechando=false;destaque=null;draw()},area(i){area=i;draw()},
 tk(i){const t=S.tasks[i],f=t.s==='feita';mudaT(i,f?{s:null,feita:null,d:iso(now())}:{s:'feita',feita:diaSel(),adiou:adi(t)})},
 pri(i){const t=S.tasks[i];if(!t.pri&&tasks().filter(x=>x.pri&&!x.s).length>=3){toast('Já são três prioridades. Tire uma antes.');return}mudaT(i,{pri:!t.pri})},
@@ -328,10 +329,10 @@ addEventListener('change',e=>{const t=e.target,a=t.dataset.a,i=t.dataset.i;if(!a
   if(a==='mes'||a==='mest'){const n=a==='mes'?num(t.value):t.value;if(a==='mes'&&t.value.trim()&&n==null){toast('Digite só o valor, como 1250,50.');return}save('months',mesSel,{...(S.months[mesSel]||{}),[i]:n})}
   if(a==='maas'){const c=structuredClone(cfg());c.maas[i].h=+t.value;save('config','plano',c);t.blur()}});
 0&&self.claude?.hot?.snapshot(()=>({m:mesSel,hs:hisSel,fc:fechando,on:ontem,ar:area,de:destaque,c:Object.fromEntries(['nt','ng','np','na','impacto'].map(i=>[i,$(i)?.value||'']))}));
-const CN={ok:'Salvo',enviando:'Salvando…',offline:'Sem internet',erro:'Tentar de novo',chave:'Reconectar',desconectado:'Conectar',local:'…'};
+const CN={ok:'Salvo',enviando:'Salvando…',offline:'Sem internet',erro:'Reconectar',chave:'Reconectar',desconectado:'Conectar',local:'…'};
 addEventListener('mp-estado',e=>{$('cn').textContent=CN[e.detail.e]||'';$('cn').title=e.detail.n?e.detail.n+' alterações esperando envio':''});
-$('cn').onclick=()=>{const s=MP.estado();if(MP.conectado()&&s!=='chave'){MP.sincronizar();toast(s==='offline'?'Sem internet. Tudo fica guardado no celular e vai depois.':'Sincronizando com a sua planilha.');return}
-  dlg(`<form><h2 style="margin:0">Conectar à planilha</h2><p>Na planilha, abra o menu “Meu plano” e copie o link para conectar o celular.</p><label><span>Cole o link aqui</span><textarea id="cx" rows="3" required></textarea></label><p id="cx-e" class="late" aria-live="polite"></p><div class="end"><button type="button" data-a="x">Agora não</button><button class="go">Conectar</button></div></form>`,()=>{if(!MP.conectar(val('cx'))){$('cx-e').textContent='Esse link não parece certo. Copie de novo, inteiro.';return false}toast('Conectado. Buscando seus dados.')})};
+$('cn').onclick=()=>{const s=MP.estado();if(MP.conectado()&&s!=='chave'&&s!=='erro'){MP.sincronizar();toast(s==='offline'?'Sem internet. Tudo fica guardado no celular e vai depois.':'Sincronizando com a sua planilha.');return}
+  dlg(`<form><h2 style="margin:0">Conectar à planilha</h2>${s==='erro'?'<p class="late">Não consegui falar com a planilha. O que você marcou está guardado no celular.</p><button type="button" data-a="sinc">Tentar de novo com o link atual</button><p>Ou troque o link:</p>':''}<p>Na planilha, abra o menu “Meu plano” e copie o link para conectar o celular.</p><label><span>Cole o link aqui</span><textarea id="cx" rows="3" required></textarea></label><p id="cx-e" class="late" aria-live="polite"></p><div class="end"><button type="button" data-a="x">Agora não</button><button class="go">Conectar</button></div></form>`,()=>{if(!MP.conectar(val('cx'))){$('cx-e').textContent='Esse link não parece certo. Copie de novo, inteiro.';return false}toast('Conectado. Buscando seus dados.')})};
 async function voz(){const d=await self.claude?.use?.('dictation').catch(()=>null);if(!d)return;dict=d;marca();
   d.onFinal(({text})=>{const f=$(ouvindo);if(f)f.value=(f.value.trim()+' '+text.trim()).trim()});
   d.onState(({state})=>{if(state==='idle'&&ouvindo){const f=$(ouvindo);ouvindo=null;marca();if(f?.dataset.a)f.dispatchEvent(new Event('change',{bubbles:true}));else if(pend)draw()}})}

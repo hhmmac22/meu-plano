@@ -13,7 +13,7 @@ function chave_() {
 }
 function mostrarLink() {
   var ui = SpreadsheetApp.getUi(), p = PropertiesService.getScriptProperties(), certo = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  var u = p.getProperty('u') || ScriptApp.getService().getUrl() || '';
+  var u = p.getProperty('u') || '';
   if (!certo.test(u)) {
     var r = ui.prompt('Conectar o celular', 'Cole aqui o URL do app da Web, que termina em /exec. Ele aparece ao concluir a implantação.', ui.ButtonSet.OK_CANCEL);
     if (r.getSelectedButton() !== ui.Button.OK) return;
