@@ -46,7 +46,8 @@ function conectar(txt) {
     LS.setItem(C, JSON.stringify(o)); LS.setItem(R, '0'); agenda(50); return true;
   } catch { return false }
 }
-if (/^#conectar=/.test(location.hash)) { const ok = conectar(location.hash); history.replaceState(null, '', location.pathname); setTimeout(() => mostra(ok ? 'enviando' : 'chave'), 0) }
+const doLink = () => { if (/^#conectar=/.test(location.hash)) { const ok = conectar(location.hash); history.replaceState(null, '', location.pathname); setTimeout(() => mostra(ok ? 'enviando' : 'chave'), 0) } };
+doLink(); addEventListener('hashchange', doLink);
 addEventListener('online', () => agenda(100)); addEventListener('offline', () => mostra('offline'));
 document.addEventListener('visibilitychange', () => agenda(document.hidden ? 0 : 300));
 setInterval(() => { if (!document.hidden) agenda(0) }, 120000);
