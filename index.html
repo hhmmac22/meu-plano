@@ -193,10 +193,10 @@ function prev(g,ch){
   if(g.tipo==='passos'){const p=passos(g);return{...p,txt:`${p.n} de ${g.total} ${E(g.unidade||'passos')}`,pc:p.n/g.total*100}}
   if(g.tipo==='guardar'){const q=quadroD(),n=q.length,v=soma141(q),f=g.total-v;if(!n)return{real:null,espera:1,txt:`${R(0)} de ${R(g.total)}`,pc:0};
     const dias=Math.max(1,Math.round((D(iso(now()))-D(q.map(x=>x[1]).sort()[0]))/864e5)+1),fim=plus(now(),Math.ceil(f/(v/dias)));return{real:f<=0?YM(now()):dias>=14?YM(fim):null,espera:dias<14,txt:`${R(v)} de ${R(g.total)}. ${n} de 141 valores guardados`,pc:v/g.total*100}}
-  if(g.tipo==='renda'){const l=fechados('renda');if(!l.length)return{real:null,espera:1,txt:'Sem mês fechado ainda',pc:0};
+  if(g.tipo==='renda'){const l=fechados('renda'),mx=g.max>g.total?g.max:0,marca=mx?g.total/mx*100:null;if(!l.length)return{real:null,espera:1,marca,txt:mx?`Vale qualquer valor de ${R(g.total)} a ${R(mx)}. Sem mês fechado ainda`:'Sem mês fechado ainda',pc:0};
     const u=l.at(-1),ok=l.find(m=>m.renda>=g.total);let real=ok?.id||null;
     if(!real&&l.length>1){const a=l.at(-Math.min(4,l.length)),k=(u.renda-a.renda)/Math.max(1,difM(a.id,u.id));if(k>0)real=addM(u.id,Math.ceil((g.total-u.renda)/k))}
-    return{real,espera:l.length<2&&!ok,txt:`${fm(u.id)}: ${R(u.renda)} de ${R(g.total)}`,pc:u.renda/g.total*100}}
+    const v=u.renda,ds=!mx?`${R(v)} de ${R(g.total)}`:v<g.total?`${R(v)}. Faltam ${R(g.total-v)} para entrar na faixa`:v<=mx?`${R(v)}. Dentro da faixa`:`${R(v)}. Acima da faixa`;return{real,espera:l.length<2&&!ok,marca,txt:`${fm(u.id)}: ${ds}`,pc:v/(mx||g.total)*100}}
   if(g.tipo==='teto'){const l=L(S.months).filter(m=>m.teto!=null&&m.gastos!=null),n=l.filter(m=>m.gastos<=m.teto).length,u=l.sort((a,b)=>a.id.localeCompare(b.id)).at(-1);return{mensal:1,espera:!u,bom:u&&u.gastos<=u.teto,txt:u?`Dentro do teto em ${n} de ${l.length} ${l.length>1?'meses':'mês'}`:'Entra no primeiro fechamento',pc:l.length?n/l.length*100:0}}
   return{real:null,espera:1,txt:'Sem medida automática',pc:0}}
 function sinal(d,p){
@@ -342,7 +342,7 @@ metas(){const ch=cadeia(ritmo()),gs=goals(),mt=gs.filter(g=>g.tipo!=='sonho'&&!g
   $('ti').textContent='Metas';$('st').textContent=`${cumpridos()} de 90 dias cumpridos.`;
   return`${jogoCard()}${mt.map(g=>{const p=prev(g,ch),[c,t]=sinal(g.desejada,p);return`<div class="g ${arG(g)}"><div class="hd"><h3>${E(g.titulo)}</h3><button class="txt" data-a="edm" data-i="${E(g.id)}">Editar</button></div>
     <span class="sin ${c}">${t}</span>${p.mensal?'':`<div class="dt"><span><small>Desejada</small><br><b>${fm(g.desejada)}</b></span><span><small>Prevista</small><br><b>${p.real?fm(p.real):p.espera?'sem dado':'sem previsão'}</b></span></div>`}
-    <div class="bar"><i style="width:${Math.min(100,Math.max(0,p.pc||0))}%"></i></div><small>${p.txt}${g.nota?'. '+E(g.nota):''}</small>
+    <div class="bar"${p.marca?' style="position:relative"':''}><i style="width:${Math.min(100,Math.max(0,p.pc||0))}%"></i>${p.marca?`<span aria-hidden="true" style="position:absolute;top:0;bottom:0;right:0;left:${p.marca}%;background:var(--din);opacity:.35"></span>`:''}</div><small>${p.txt}${g.nota?'. '+E(g.nota):''}</small>
     ${g.tipo==='passos'&&g.id!=='dias90'?` <button class="txt" data-a="mais" data-i="${E(g.id)}">Registrar 1 agora</button>`:''}${g.tipo==='guardar'?`<button class="ar a-din" data-a="quadro" style="width:100%;margin-top:12px">Marcar valor guardado</button>`:''}</div>`}).join('')||vaz('Nenhuma meta ainda.')}
   <p class="sub">Desejada é a sua data. Prevista é a conta pelo que aconteceu, refeita todo mês. Verde: no prazo ou antes. Amarelo: até 3 meses depois. Vermelho: mais que isso.${media('extra')==null&&b?` Enquanto nenhum mês é fechado, as dívidas supõem ${R(b.valor)} por mês a mais a partir de ${fm(b.de)}, valor ainda não confirmado.`:''}</p>
   ${card('coracao','Sonhos','a-fam',so.map(g=>`<div class="row" style="grid-template-columns:1fr auto"><div><b>${E(g.titulo)}</b><br><small>${g.nota?'Quando: '+E(g.nota):'Sem data'}</small></div><button class="txt" data-a="edm" data-i="${E(g.id)}">Editar</button></div>`).join('')||vaz('Nenhum sonho anotado.'))}
