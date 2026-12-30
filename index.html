@@ -197,7 +197,7 @@ const conta=(it,a,b)=>{if(it.tipo==='passo')return steps().filter(s=>s.meta===it
   if(it.tipo==='semana')return new Set(Object.keys(S.days).filter(d=>d>=a&&d<=b&&S.days[d][it.de]).map(d=>mon(D(d)))).size;
   return Object.keys(S.days).filter(d=>d>=a&&d<=b&&(!it.dias||it.dias.includes(D(d).getDay()))&&it.niveis.includes(S.days[d].h?.[it.de])).length};
 function placar(f=fase()){if(!f)return null;const h=iso(now()),w=mon(now()),fw=iso(plus(D(w),6)),lim=(a,b)=>[a>f.de?a:f.de,b<f.ate?b:f.ate];
-  const it=f.itens.map(i=>{const n=conta(i,f.de,f.ate);return{...i,n,p:Math.min(n,i.max)*i.vale}}),[a,b]=lim(w,fw),sm=a<=b?f.itens.reduce((t,i)=>t+Math.min(conta(i,a,b),i.sem)*i.vale,0):0;
+  const it=f.itens.map(i=>{const n=conta(i,i.desde||f.de,f.ate);return{...i,n,p:Math.min(n,i.max)*i.vale}}),[a,b]=lim(w,fw),sm=a<=b?f.itens.reduce((t,i)=>t+Math.min(conta(i,a,b),i.sem)*i.vale,0):0;
   const total=it.reduce((t,i)=>t+i.p,0),max=it.reduce((t,i)=>t+i.max*i.vale,0),faltam=it.filter(i=>i.min&&i.n<i.min);
   return{f,it,total,max,sm,smax:f.itens.reduce((t,i)=>t+i.sem*i.vale,0),faltam,ganhou:total>=f.ganha&&!faltam.length,antes:h<f.de,fim:h>f.ate}}
 const comPontos=fn=>{const a=placar();fn();const b=placar();if(a&&b&&b.total!==a.total&&!b.antes&&!b.fim){const n=b.total-a.total;toast(b.ganhou&&!a.ganhou?`Você ganhou: ${b.f.premio}!`:`${n>0?'+':''}${n} ${Math.abs(n)===1?'ponto':'pontos'}. Total: ${b.total}.`)}};
@@ -324,7 +324,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   $('ti').textContent=(ontem?'Ontem, ':'')+D(h).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>ontem?c:c.toUpperCase()).replace('-feira','');
   $('st').textContent=falta>0?`Faltam ${falta} ${falta>1?'dias':'dia'} para os 90. Até lá é teste.`:dia<=90?`Dia ${dia} de 90. Sequência de ${sq}, recorde ${rc}.`:`${cumpridos()} dias cumpridos. Sequência de ${sq}.`;
   const hs=falta>0?habs().filter(x=>x.dias.includes(D(h).getDay())):doDia(h),ab=abertas(h),fe=tasks().filter(t=>t.s==='feita'&&t.feita===h),es=tasks().filter(t=>t.s==='espera').sort((a,b)=>(a.cobrar||'9').localeCompare(b.cobrar||'9')),ps=daSemana().filter(s=>!s.feito||s.feito===h).slice(0,3);
-  area??=D(h).getDay()%6&&h>='2027-02-01'?'trabalho':'pessoal';
+  area??=D(h).getDay()%6&&!(cfg().ferias||[]).some(f=>h>=f.de&&h<=f.ate)?'trabalho':'pessoal';
   let hh=0;if(d.deitou&&d.acordou){const m=t=>{const[a,b]=t.split(':');return a*60+ +b};hh=((m(d.acordou)-m(d.deitou)+1440)%1440)/60}
   const gd=L(S.gastos).filter(g=>g.d===h),ym=h.slice(0,7),gm=soma(gMes(ym)),te=S.months[ym]?.teto,noite=now().getHours()>=17;
   const LV={i:'Ideal',m:'Médio',n:'Mínimo'},CP={i:'ideal',m:'medio',n:'min'};

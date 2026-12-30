@@ -1,4 +1,4 @@
-const V = 'mp-19', A = ['./', 'index.html', 'base.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
+const V = 'mp-20', A = ['./', 'index.html', 'base.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(A))) });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
 addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
