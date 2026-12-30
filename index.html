@@ -242,6 +242,10 @@ function lerGasto(s){let c=0;const m=s.match(/(\d[\d.]*(?:,\d{1,2})?)(?:\s*reais
   const cart=/cart[aã]o|cr[eé]dito/i.test(s);let x=s.replace(m[0],' ').replace(/R\$|reais|\b(n[oa]|com|de|d[oa])?\s*(cart[aã]o( de cr[eé]dito)?|cr[eé]dito)\b/gi,' ').replace(/\s+/g,' ').trim().replace(/^(de|d[oa]|n[oa]|em|com)\s+/i,'');
   return{v:Math.round(c*100)/100,t:x||'Gasto',cat:(CAT.find(k=>k[1].test(x))||CAT.at(-1))[0],cartao:cart}}
 const gMes=ym=>L(S.gastos).filter(g=>g.d.startsWith(ym)),soma=l=>l.reduce((a,g)=>a+g.v,0);
+/* previsão: gasto grande e único entra uma vez, só o miúdo segue no ritmo */
+function prevMes(h,te){const[a,m,d]=h.split('-').map(Number),n=new Date(a,m,0).getDate(),l=gMes(h.slice(0,7)).filter(g=>g.d<=h),gm=soma(l);if(d<7||d>=n||!l.length)return'';
+  const lim=Math.max(300,(te||0)*.1),p=gm+soma(l.filter(g=>g.v<lim))/d*(n-d),dia=te!=null?(te-gm)/(n-d):0;
+  return`<p>Neste ritmo, o mês fecha em <b>${R(p)}</b>${te==null?'.':p<=te?`, <span class="ok">dentro do teto</span>.`:`, <span class="late">${R(p-te)} acima do teto</span>.`}${te!=null&&dia>0?` Para caber, até <b>${R(dia)}</b> por dia.`:''}</p>`}
 
 function quadros(){const i=D(ini()),h=iso(now());let s='';for(let k=0;k<90;k++){const d=iso(plus(i,k)),n=nota(d);s+=`<i class="${n===2?'f':n?'m':d<h?'x':''}${d===h?' t':''}"></i>`}$('sq').innerHTML=s;$('sq').setAttribute('role','img');$('sq').setAttribute('aria-label',cumpridos()+' de 90 dias cumpridos')}
 const tab=()=>({'#semana':'semana','#historico':'historico','#mes':'mes','#metas':'metas','#ano':'metas'})[location.hash]||'hoje';
@@ -333,6 +337,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   ${card('dinheiro','Gastos','a-din',`<form id="fg" class="add" style="margin-top:0"><input id="ng" placeholder="45,90 mercado" aria-label="Novo gasto" enterkeyhint="done">${mic('ng')}<button class="go ar a-din mais" aria-label="Lançar">${ic('mais')}</button></form>
   ${gd.map(g=>`<div class="row"><b>${R2(g.v)}</b><div>${E(g.t)}<br><small>${E(g.cat)}${g.cartao?' · cartão':''}${g.planilha?' · na planilha':''}</small></div><button class="txt" data-a="edg" data-i="${E(g.id)}">Editar</button></div>`).join('')}
   ${te!=null?`<div class="bar" style="margin-top:14px"><i style="width:${Math.min(100,gm/te*100)}%;background:var(${gm>te?'--late':'--din'})"></i></div><p>${gm<=te?`<span class="ok">Restam ${R(te-gm)}</span> de ${R(te)}`:`<span class="late">Estourou ${R(gm-te)}</span>`}</p>`:vaz('O teto entra depois do fechamento de dezembro.')}
+  ${prevMes(h,te)}
   ${PLN('renda')?`<div style="margin-top:12px">${lk(E(cfg().links.renda),'Entrou renda extra')}</div>`:''}`,'No mês: '+R2(gm))}
   ${ps.length?card('metas','Do plano, nesta semana','a-oli',ps.map(linhaPasso).join('')):''}
   ${fechando||(noite&&!ontem&&!d.fechou)?'':fimB}
