@@ -125,7 +125,8 @@ const addM=(ym,n)=>{const d=D(ym);return YM(new Date(d.getFullYear(),d.getMonth(
 const difM=(a,b)=>{const x=D(a),y=D(b);return(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth()};
 const fm=ym=>ym?MES[+ym.slice(5,7)-1].slice(0,3)+'/'+ym.slice(0,4):'sem data';
 const dm=d=>D(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-const R=n=>'R$ '+Math.round(n||0).toLocaleString('pt-BR'),R2=n=>'R$ '+(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const oculta=()=>{try{return localStorage.getItem('mp.oculta')==='1'}catch{return false}};
+const R=n=>oculta()?'R$ ••••':'R$ '+Math.round(n||0).toLocaleString('pt-BR'),R2=n=>oculta()?'R$ ••••':'R$ '+(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=s=>{s=String(s).replace(/R\$/i,'').trim();if(!s)return null;const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s.replace(/\.(?=\d{3}\b)/g,''));return isFinite(n)?n:null};
 const S={goals:{},days:{},steps:{},months:{},config:{},tasks:{},gastos:{}};
 let db=null,ready=0,pend=false,mesSel=null,hisSel=null,filtro='trabalho',area=null,ontem=false,fechando=false,destaque=null,ouvindo=null,dict=null;
@@ -387,7 +388,7 @@ metas(){const ch=cadeia(ritmo()),gs=goals(),mt=gs.filter(g=>g.tipo!=='sonho'&&!g
   <div class="tools"><button class="go" data-a="nm" style="flex:1">Nova meta ou sonho</button></div>
   ${ma.length?card('mes','Mapa da vida','a-oli',`<p class="sub">Barra: nota de hoje. Traço: onde você quer estar em dez/2027.</p>${ma.map((m,i)=>`<div class="ma"><span>${E(m.n)}</span><div class="bar"><i style="width:${m.h*10}%"></i><u style="left:calc(${m.q*10}% - 2px)"></u></div><select id="ma${i}" data-a="maas" data-i="${i}" aria-label="Nota de ${E(m.n)}" style="padding:4px">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<option ${k===m.h?'selected':''}>${k}</option>`).join('')}</select></div>`).join('')}`):''}
   ${fi.length?card('ok','Concluídas','a-din',fi.map(g=>`<div class="row" style="grid-template-columns:1fr auto"><div>${E(g.titulo)}<br><small>${fm(g.fim)}</small></div><button class="txt" data-a="edm" data-i="${E(g.id)}">Editar</button></div>`).join('')):''}
-  ${card('hoje','Aparência','a-oli',`<div class="chips" style="margin:0">${[['light','Claro'],['dark','Escuro'],['auto','Igual ao celular']].map(([k,n])=>`<button data-a="tema" data-i="${k}" class="${tema()===k?'on':''}">${n}</button>`).join('')}</div>`)}
+  ${card('hoje','Aparência','a-oli',`<div class="chips" style="margin:0">${[['light','Claro'],['dark','Escuro'],['auto','Igual ao celular']].map(([k,n])=>`<button data-a="tema" data-i="${k}" class="${tema()===k?'on':''}">${n}</button>`).join('')}</div><p style="margin:14px 0 6px">Valores em reais, neste aparelho</p><div class="chips" style="margin:0">${[['0','Mostrar'],['1','Esconder']].map(([k,n])=>`<button data-a="ocul" data-i="${k}" aria-pressed="${oculta()===(k==='1')}" class="${oculta()===(k==='1')?'on':''}">${n}</button>`).join('')}</div>`)}
   <div class="tools"><button data-a="hb">Editar hábitos</button><button data-a="bk">Copiar backup</button></div>`}};
 const doHist=()=>tasks().filter(t=>t.s==='feita'&&t.feita?.startsWith(hisSel)&&(filtro==='tudo'||t.area===filtro)).sort((a,b)=>b.feita.localeCompare(a.feita));
 function painel(h,d,ab,fe){const am=ontem?iso(now()):prox(h,'pessoal'),sel=S.tasks[destaque]?destaque:d.destaque&&S.tasks[d.destaque]?d.destaque:fe[0]?.id,t=S.tasks[sel],op=tasks().filter(x=>!x.s&&x.area!=='ideia'&&(x.d<=am||x.pri)).sort((a,b)=>!!b.pri-!!a.pri);destaque=sel;
@@ -456,6 +457,7 @@ ajt(i){const x=S.steps[i],et=cfg().cronometro.etapas;dlg(`<form><h2 style="margi
 livro(){const g=S.config.livros,l=livroAtual();if(!l)return;dlg(`<form><h2 style="margin:0">${E(l.t)}</h2><div class="duo"><label><span>Parei na página</span><input id="lv-a" inputmode="numeric" value="${l.pag??''}"></label><label><span>Última página</span><input id="lv-u" inputmode="numeric" value="${l.ult??''}"></label></div><label><span>Terminar até</span><input type="date" id="lv-d" value="${E(l.ate)}" required></label><label class="cx"><input type="checkbox" id="lv-f"><span>Terminei este livro</span></label><p id="lv-e" class="late" aria-live="polite"></p><div class="end"><button type="button" data-a="x">Cancelar</button><button class="go">Salvar</button></div></form>`,()=>{const a=num(val('lv-a')),u=num(val('lv-u'));if(a!=null&&u!=null&&a>u){$('lv-e').textContent='A página atual passou da última. Confira os números.';return false}save('config','livros',{...g,lista:g.lista.map(b=>b.t===l.t?{...b,pag:a,ult:u,ate:val('lv-d'),fim:$('lv-f').checked?iso(now()):null}:b)})})},
 corag(){comPontos(()=>{const w=mon(now()),f=iso(plus(D(w),6)),t=Object.keys(S.days).filter(d=>d>=w&&d<=f&&S.days[d].coragem);if(t.length)t.forEach(d=>{const x={...S.days[d]};delete x.coragem;save('days',d,x)});else{const h=iso(now());save('days',h,{...(S.days[h]||{}),coragem:true})}})},
 troca(i){aberto=i;draw()},
+ocul(i){try{localStorage.setItem('mp.oculta',i)}catch{}draw()},
 tema(i){try{localStorage.setItem('mp.tema',i)}catch{}i==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=i;draw()},
 sinc(){$('dl').close();MP.sincronizar();toast('Tentando de novo.')},
 dia(i){ontem=i==='1';fechando=false;destaque=null;draw()},area(i){area=i;draw()},
