@@ -27,6 +27,7 @@ button.txt{border:0;background:none;color:var(--act);padding-inline:6px}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .w{max-width:720px;margin:auto;padding-inline:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.frs{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid var(--act);border-radius:0;padding:4px 0 4px 14px;margin:0 0 16px;color:var(--ink);min-height:44px}.frs small,.frl small{display:block;color:var(--sub);font-weight:400}.frs b{font-size:1.15rem;line-height:1.35}.frl{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}.frl.at{font-weight:700}
 </style>
 <script>document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}})();if(document.documentElement.dataset.theme==='auto')delete document.documentElement.dataset.theme</script>
 </head>
@@ -343,7 +344,7 @@ hoje(){const h=diaSel(),d=S.days[h]||{},r=d.h||{},falta=Math.ceil((D(ini())-D(h)
   const gd=L(S.gastos).filter(g=>g.d===h),ym=h.slice(0,7),gm=soma(gMes(ym)),te=S.months[ym]?.teto,noite=now().getHours()>=17;
   const LV={i:'Ideal',m:'Médio',n:'Mínimo'},CP={i:'ideal',m:'medio',n:'min'};
   const fimB=`<button class="fim" data-a="abre">${ic('sono')}<div><b>${d.fechou?'Dia fechado':'Fechar o dia'}</b><small>${d.fechou?'Toque para rever':'O que fez diferença e as prioridades de amanhã'}</small></div>${ic('seta')}</button>`;
-  return`${fechando?painel(h,d,ab,fe):noite&&!ontem&&!d.fechou?fimB:''}
+  return`${botFrase(h)}${fechando?painel(h,d,ab,fe):noite&&!ontem&&!d.fechou?fimB:''}
   ${jogoMini()}
   ${cardMelhor(h)}
   ${cardAstro(h)}
@@ -449,6 +450,7 @@ async function poeF(id,arq){let u;try{u=URL.createObjectURL(arq);const im=new Im
   const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));if(!b)throw 0;await noF('readwrite',f=>f.put(b,id));if(FT[id])URL.revokeObjectURL(FT[id]);FT[id]=URL.createObjectURL(b);draw();toast('Foto guardada neste aparelho.')}catch{toast('Não consegui usar essa foto. Tente outra imagem.')}finally{if(u)URL.revokeObjectURL(u)}}
 const mural=so=>{const l=so.filter(g=>FT[g.id]);return l.length?`<div class="mur">${l.map(g=>`<figure><img src="${FT[g.id]}" alt=""><figcaption>${E(g.titulo)}</figcaption></figure>`).join('')}</div>`:''};
 const ABRE='2027-12-31',falta=()=>Math.round((D(ABRE)-D(iso(now())))/864e5);
+const fr=()=>S.config.frases||{},botFrase=h=>{const f=fr()[h.slice(0,7)];return f?`<button class="frs" data-a="frases"><small>Frase de ${D(h).toLocaleDateString('pt-BR',{month:'long'})}</small><b>${E(f)}</b></button>`:''};
 function cardCarta(){const c=S.config.carta,f=falta();return card('folha','Carta de dezembro de 2027','a-est',c?.t?`<p style="margin-top:0">Guardada em ${dm(c.em)}. ${f>0?`Faltam ${f} dias para abrir.`:'Chegou o dia de abrir.'}</p><button class="${f>0?'':'go ar a-est'}" data-a="carta">${f>0?'Reler ou mudar':'Abrir a carta'}</button>`:`<p style="margin-top:0">Escreva como se já fosse 31 de dezembro de 2027: o que mudou, do que você se orgulha e o que ficou para trás.</p><button class="go ar a-est" data-a="carta">Escrever a carta</button>`)}
 const tema=()=>{try{return localStorage.getItem('mp.tema')||'auto'}catch{return'auto'}};
 const A={
@@ -458,6 +460,7 @@ aguaO(){dlg(`<form><h2 style="margin:0">Quanto você bebeu?</h2><label><span>Qua
 aguaP(){const a=S.config.agua||{};dlg(`<form><h2 style="margin:0">Meta de água</h2><label><span>Seu peso em kg</span><input id="ag-k" inputmode="decimal" value="${a.kg!=null?String(a.kg).replace('.',','):''}"></label><label><span>Ou uma meta em ml, se um profissional indicou</span><input id="ag-m" inputmode="numeric" value="${a.meta||''}"></label><p class="sub">Conta: 35 ml por quilo, referência para adulto saudável. Calor e treino pedem mais. Problema nos rins ou no coração, ou remédio que mexe com líquido: use a meta do seu médico.</p><p id="ag-e" class="late" aria-live="polite"></p><div class="end"><button type="button" data-a="x">Cancelar</button><button class="go">Salvar</button></div></form>`,()=>{const k=num(val('ag-k')),m=num(val('ag-m')),e=t=>{$('ag-e').textContent=t;return false};
   if(val('ag-m')&&!(m>=500&&m<=6000))return e('A meta vai de 500 a 6000 ml.');if(val('ag-k')&&!(k>=30&&k<=300))return e('Confira o peso, em kg.');if(!val('ag-k')&&!val('ag-m'))return e('Preencha o peso ou a meta.');
   const n={};if(val('ag-k'))n.kg=k;if(val('ag-m'))n.meta=Math.round(m);save('config','agua',n)})},
+frases(){const y=iso(now()).slice(0,7);dlg(`<form><h2 style="margin:0">Uma frase por mês</h2>${Object.entries(fr()).sort().map(([m,f])=>`<p class="frl${m===y?' at':''}"><small>${D(m+'-01').toLocaleDateString('pt-BR',{month:'long'})}</small>${E(f)}</p>`).join('')}<div class="end"><button type="button" data-a="x">Fechar</button></div></form>`,()=>{});$('dl').scrollTop=0},
 carta(){const c=S.config.carta;dlg(`<form><h2 style="margin:0">Carta de dezembro de 2027</h2><p>Cinco linhas já bastam. Ela fica na sua planilha, junto com o resto do plano.</p><label><span>Hoje é 31 de dezembro de 2027 e…</span><textarea id="ct" rows="10" style="line-height:1.6">${E(c?.t||'')}</textarea></label><p id="ct-e" class="late" aria-live="polite"></p><div class="end"><button type="button" data-a="x">Cancelar</button><button class="go">Guardar</button></div></form>`,()=>{const t=val('ct');if(!t&&!c?.t){$('ct-e').textContent='Escreva pelo menos uma linha.';return false}save('config','carta',{t,em:iso(now())});toast(t?'Carta guardada.':'Carta apagada.')})},
 semf(i){const u=FT[i];noF('readwrite',f=>f.delete(i)).then(()=>{delete FT[i];draw();if(u)URL.revokeObjectURL(u);toast('Foto retirada.')},()=>toast('Não consegui retirar a foto.'))},
 marco(){const x={...(S.months[mesSel]||{})};x.marcoOk?delete x.marcoOk:x.marcoOk=iso(now());save('months',mesSel,x)},
